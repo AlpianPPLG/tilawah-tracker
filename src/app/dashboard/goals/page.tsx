@@ -50,9 +50,18 @@ export default function GoalsPage() {
 
   const create = async () => {
     try {
+      // Validation: QURAN_PAGES must pick a Quran habit
+      if (goalType === 'QURAN_PAGES') {
+        const h = habits.find(h => h.id === habitId);
+        if (!h || h.type !== 'QURAN') {
+          toast.error('Please choose a Quran habit for Quran Pages goal');
+          return;
+        }
+      }
+
       const payload = {
         goal_type: goalType,
-        habit_id: goalType === 'HABIT_COUNT' ? (habitId || null) : null,
+        habit_id: habitId || null,
         target_value: targetValue,
         period,
         start_date: format(startDate, 'yyyy-MM-dd'),
@@ -166,29 +175,28 @@ export default function GoalsPage() {
               </div>
             </div>
 
-            {goalType === 'HABIT_COUNT' && (
-              <div className="space-y-2">
-                <Label>Habit</Label>
-                <Select value={habitId} onValueChange={(v: string) => setHabitId(v)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select habit" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {habits.map(h => (
-                      <SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+            <div className="space-y-2">
+              <Label>Habit {goalType === 'QURAN_PAGES' && <span className="text-xs text-muted-foreground">(must be Quran)</span>}</Label>
+              <Select value={habitId} onValueChange={(v: string) => setHabitId(v)}>
+                <SelectTrigger>
+                  <SelectValue placeholder={goalType === 'QURAN_PAGES' ? 'Select Quran habit' : 'Select habit'} />
+                </SelectTrigger>
+                <SelectContent>
+                  {(goalType === 'QURAN_PAGES' ? habits.filter(h => h.type === 'QURAN') : habits).map(h => (
+                    <SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
             <div className="space-y-2">
               <Label>Target Value</Label>
               <Input type="number" value={targetValue} onChange={(e) => setTargetValue(parseInt(e.target.value || '0', 10))} />
             </div>
 
-            <div className="text-xs text-muted-foreground">
-              Range: {format(startDate, 'yyyy-MM-dd')} → {format(endDate, 'yyyy-MM-dd')}
+            <div className="text-xs text-muted-foreground space-y-1">
+              <div>Range: {format(startDate, 'yyyy-MM-dd')} → {format(endDate, 'yyyy-MM-dd')}</div>
+              <div>{goalType === 'QURAN_PAGES' ? 'Tip: link to your Quran habit so completion records pages properly.' : 'Counting completions of the selected habit in the period.'}</div>
             </div>
           </div>
           <DialogFooter>

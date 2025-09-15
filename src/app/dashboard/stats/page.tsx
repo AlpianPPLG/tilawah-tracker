@@ -10,6 +10,7 @@ import { UserStats } from '@/lib/types';
 import { BarChart3, Flame, BookOpen, CalendarDays, Target } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, Legend } from 'recharts';
 import { format, subDays } from 'date-fns';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface OverviewDay { date: string; total: number; completed: number }
 interface ByHabitItem { name: string; type: string; completed_count: number; total_count: number }
@@ -21,6 +22,7 @@ export default function StatsPage() {
   const [monthlyByHabit, setMonthlyByHabit] = useState<ByHabitItem[]>([]);
   const [goalsSummary, setGoalsSummary] = useState<any[]>([]);
   const [quranProgress, setQuranProgress] = useState<any>(null);
+  const [range, setRange] = useState<'WEEK'|'MONTH'|'YEAR'>('WEEK');
 
   const loadStats = async () => {
     const res = await apiCall('/api/stats');
@@ -40,18 +42,33 @@ export default function StatsPage() {
   };
 
   const loadReports = async () => {
-    const [wRes, mRes] = await Promise.all([
-      apiCall('/api/reports/weekly'),
-      apiCall('/api/reports/monthly'),
-    ]);
-    const w = await wRes.json();
-    const m = await mRes.json();
-    if (w.success) setWeeklyByHabit(w.data.byHabit || []);
-    if (m.success) setMonthlyByHabit(m.data.byHabit || []);
+    if (range === 'WEEK') {
+      const res = await apiCall('/api/reports/weekly');
+      const json = await res.json();
+      if (json.success) {
+        setWeeklyByHabit(json.data.byHabit || []);
+        setMonthlyByHabit([]);
+      }
+    } else if (range === 'MONTH') {
+      const res = await apiCall('/api/reports/monthly');
+      const json = await res.json();
+      if (json.success) {
+        setMonthlyByHabit(json.data.byHabit || []);
+        setWeeklyByHabit([]);
+      }
+    } else {
+      const res = await apiCall('/api/reports/yearly');
+      const json = await res.json();
+      if (json.success) {
+        // reuse monthlyByHabit chart area to show yearly aggregation
+        setMonthlyByHabit(json.data.byHabit || []);
+        setWeeklyByHabit([]);
+      }
+    }
   };
 
   const loadGoalsSummary = async () => {
-    const res = await apiCall('/api/goals?summary=1&period=MONTH');
+    const res = await apiCall(`/api/goals?summary=1&period=${range}`);
     const json = await res.json();
     if (json.success) setGoalsSummary(json.data || []);
   };
@@ -68,7 +85,7 @@ export default function StatsPage() {
     loadReports();
     loadGoalsSummary();
     loadQuranProgress();
-  }, []);
+  }, [range]);
 
   const last7Days = useMemo(() => {
     const arr: { day: string; completion: number }[] = [];
@@ -85,9 +102,19 @@ export default function StatsPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <h1 className="text-2xl font-bold">Statistics</h1>
-          <ExportCsvButton />
+          <div className="flex items-center gap-2">
+            <Select value={range} onValueChange={(v: 'WEEK'|'MONTH'|'YEAR') => setRange(v)}>
+              <SelectTrigger className="w-[130px]"><SelectValue placeholder="Range" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="WEEK">Week</SelectItem>
+                <SelectItem value="MONTH">Month</SelectItem>
+                <SelectItem value="YEAR">Year</SelectItem>
+              </SelectContent>
+            </Select>
+            <ExportCsvButton />
+          </div>
         </div>
         <QuoteCard />
 
@@ -151,7 +178,7 @@ export default function StatsPage() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Goals (this month)</CardTitle>
+              <CardTitle className="text-sm font-medium">Goals ({range.toLowerCase()})</CardTitle>
               <Target className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
