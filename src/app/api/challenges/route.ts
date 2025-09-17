@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/middleware';
 import { executeQuery } from '@/lib/db';
-import { createChallenge } from '@/lib/utils/groups';
+import { createChallenge, getMyRole } from '@/lib/utils/groups';
 import { ApiResponse } from '@/lib/types';
 
 export const GET = withAuth(async (request: NextRequest) => {
@@ -24,12 +24,9 @@ export const POST = withAuth(async (request: NextRequest) => {
   const user = (request as any).user;
   const body = await request.json();
   const { group_id, name, description, start_date, end_date, rules } = body as any;
-  // ensure user belongs to the group (owner or member)
-  const allowed = await executeQuery(
-    `SELECT 1 FROM groups g WHERE g.id = ? AND (g.owner_user_id = ? OR EXISTS(SELECT 1 FROM group_members gm WHERE gm.group_id = g.id AND gm.user_id = ?)) LIMIT 1`,
-    [group_id, user.id, user.id]
-  ) as any[];
-  if (!allowed.length) return NextResponse.json<ApiResponse>({ success: false, error: 'Not allowed' }, { status: 403 });
+  // allow only OWNER or ADMIN to create challenge
+  const role = await getMyRole(group_id, user.id);
+  if (role !== 'OWNER' && role !== 'ADMIN') return NextResponse.json<ApiResponse>({ success: false, error: 'Not allowed' }, { status: 403 });
 
   const challenge = await createChallenge(group_id, { group_id, name, description, start_date, end_date, rules } as any);
   return NextResponse.json<ApiResponse>({ success: true, data: challenge });

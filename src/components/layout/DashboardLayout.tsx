@@ -33,6 +33,7 @@ const navigation = [
   { name: 'Calendar', href: '/dashboard/calendar', icon: Calendar },
   { name: 'Statistics', href: '/dashboard/stats', icon: BarChart3 },
   { name: 'Goals', href: '/dashboard/goals', icon: BarChart3 },
+  { name: 'Challenges', href: '/dashboard/challenges', icon: BarChart3 },
   { name: 'Groups', href: '/dashboard/groups', icon: Calendar },
 ];
 
