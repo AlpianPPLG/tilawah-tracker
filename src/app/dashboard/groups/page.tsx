@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
 import { MailPlus, Pencil, Trash2, Users } from 'lucide-react';
 import { apiCall } from '@/hooks/useApi';
 import { toast } from 'sonner';
@@ -115,7 +115,8 @@ export default function GroupsPage() {
             ) : groups.length === 0 ? (
               <div className="text-sm text-muted-foreground">No groups yet.</div>
             ) : (
-              <Table>
+              <Table className="overflow-x-auto">
+                <TableCaption>Group List</TableCaption>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>

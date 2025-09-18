@@ -40,6 +40,7 @@ const navigation = [
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const pathname = usePathname();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -48,11 +49,40 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="mr-4 p-2 rounded-md lg:hidden"
+              >
+                <svg
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  {isMobileMenuOpen ? (
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  ) : (
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                  )}
+                </svg>
+              </button>
               <Link href="/dashboard" className="flex items-center space-x-2">
-                <BookOpen className="h-8 w-8 text-green-600" />
-                <span className="font-bold text-xl text-gray-900">
-                  Tilawah Tracker
-                </span>
+                <div className="flex items-center ml-4"> 
+                  <BookOpen className="h-8 w-8 text-green-600 mr-2" />
+                  <span className="font-bold text-xl text-gray-900">
+                    Tilawah Tracker
+                  </span>
+                </div>
               </Link>
             </div>
 
@@ -89,7 +119,12 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
       <div className="flex">
         {/* Sidebar */}
-        <nav className="w-64 bg-white shadow-sm h-screen sticky top-0">
+        <nav
+          className={cn(
+            "w-64 bg-white shadow-sm h-screen fixed inset-y-0 left-0 z-50 lg:translate-x-0 transform transition-transform duration-200 ease-in-out",
+            isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          )}
+        >
           <div className="p-4">
             <div className="space-y-1">
               {navigation.map((item) => (
@@ -102,6 +137,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                       ? 'bg-green-100 text-green-700'
                       : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                   )}
+                  onClick={() => setIsMobileMenuOpen(false)}
                 >
                   <item.icon className="mr-3 h-5 w-5" />
                   {item.name}
@@ -111,8 +147,16 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </nav>
 
+        {/* Overlay */}
+        {isMobileMenuOpen && (
+          <div
+            className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+        )}
+
         {/* Main content */}
-        <main className="flex-1 p-8">
+        <main className="flex-1 p-8 lg:ml-64">
           {children}
         </main>
       </div>

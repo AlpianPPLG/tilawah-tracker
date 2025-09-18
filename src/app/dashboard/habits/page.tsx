@@ -121,8 +121,8 @@ export default function HabitsPage() {
             ) : habits.length === 0 ? (
               <div className="py-16 text-center text-gray-500">No habits yet. Click "Add Habit" to create one.</div>
             ) : (
-              <Table>
-                <TableCaption>Your configured daily habits</TableCaption>
+              <Table className="overflow-x-auto">
+                <TableCaption>Configured habits</TableCaption>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>

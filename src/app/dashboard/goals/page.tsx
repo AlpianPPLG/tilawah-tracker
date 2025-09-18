@@ -94,53 +94,53 @@ export default function GoalsPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Goals</h1>
-          <Button onClick={() => setOpen(true)}>New Goal</Button>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Your Goals</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <div className="text-sm text-muted-foreground">Loading...</div>
-            ) : goals.length === 0 ? (
-              <div className="text-sm text-muted-foreground">No goals yet.</div>
-            ) : (
-              <Table>
-                <TableCaption>Configured goals</TableCaption>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Period</TableHead>
-                    <TableHead>Target</TableHead>
-                    <TableHead>Range</TableHead>
-                    <TableHead>Habit</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {goals.map((g) => (
-                    <TableRow key={g.id}>
-                      <TableCell>{g.goal_type === 'QURAN_PAGES' ? 'Quran Pages' : 'Habit Count'}</TableCell>
-                      <TableCell>{g.period}</TableCell>
-                      <TableCell>{g.target_value}</TableCell>
-                      <TableCell>{g.start_date} → {g.end_date}</TableCell>
-                      <TableCell>{g.habit_id ? (habits.find(h => h.id === g.habit_id)?.name || '-') : '-'}</TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="destructive" size="sm" onClick={() => remove(g.id)}>Delete</Button>
-                      </TableCell>
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold">Goals</h1>
+            <Button onClick={() => setOpen(true)}>Add Goal</Button>
+          </div>
+  
+          <Card>
+            <CardHeader>
+              <CardTitle>Your Goals</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="text-sm text-muted-foreground">Loading...</div>
+              ) : goals.length === 0 ? (
+                <div className="text-sm text-muted-foreground">No goals yet.</div>
+              ) : (
+                <Table className="overflow-x-auto">
+                  <TableCaption>Configured goals</TableCaption>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Period</TableHead>
+                      <TableHead>Target</TableHead>
+                      <TableHead>Range</TableHead>
+                      <TableHead>Habit</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                  </TableHeader>
+                  <TableBody>
+                    {goals.map((g) => (
+                      <TableRow key={g.id}>
+                        <TableCell>{g.goal_type === 'QURAN_PAGES' ? 'Quran Pages' : 'Habit Count'}</TableCell>
+                        <TableCell>{g.period}</TableCell>
+                        <TableCell>{g.target_value}</TableCell>
+                        <TableCell>{g.start_date} → {g.end_date}</TableCell>
+                        <TableCell>{g.habit_id ? (habits.find(h => h.id === g.habit_id)?.name || '-') : '-'}</TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="destructive" size="sm" onClick={() => remove(g.id)}>Delete</Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
